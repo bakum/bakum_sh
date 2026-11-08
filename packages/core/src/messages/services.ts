@@ -77,6 +77,16 @@ export default {
     ru: 'Нет подключения к Postgres {host}:{port} ({error}). Проверьте, что контейнер Postgres проекта запущен и порт опубликован.',
     en: 'Cannot connect to Postgres {host}:{port} ({error}). Check that the project’s Postgres container is running and its port is published.',
   },
+  'pg.waiting': {
+    uk: 'Postgres {host}:{port} не відповідає ({error}) — чекаю до {sec} с: Docker після перезапуску буває недоступний кілька секунд',
+    ru: 'Postgres {host}:{port} не отвечает ({error}) — жду до {sec} с: Docker после перезапуска бывает недоступен несколько секунд',
+    en: 'Postgres {host}:{port} does not answer ({error}) — waiting up to {sec} s: after a restart Docker may be unreachable for a few seconds',
+  },
+  'pg.back': {
+    uk: 'Postgres {host}:{port} знову відповідає (через {sec} с), продовжую',
+    ru: 'Postgres {host}:{port} снова отвечает (через {sec} с), продолжаю',
+    en: 'Postgres {host}:{port} answers again (after {sec} s), continuing',
+  },
   'pg.clone': { uk: 'Не вдалося скопіювати БД {src} → {db}: {error}', ru: 'Не удалось скопировать БД {src} → {db}: {error}', en: 'Could not copy database {src} → {db}: {error}' },
   'pg.protected': { uk: 'БД «{db}» захищена (postgres.protectedDbs)', ru: 'БД «{db}» защищена (postgres.protectedDbs)', en: 'Database «{db}» is protected (postgres.protectedDbs)' },
   'pg.rename': { uk: 'Не вдалося перейменувати БД {from} → {to}: {error}', ru: 'Не удалось переименовать БД {from} → {to}: {error}', en: 'Could not rename database {from} → {to}: {error}' },

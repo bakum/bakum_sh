@@ -8,6 +8,7 @@ import { bus } from '../events';
 import { runtimeState } from '../state';
 import { log } from '../util/logger';
 import { nowIso } from '../util/time';
+import { PG_WAIT_MS, withPgPatience } from '../pg';
 import { t } from '../i18n';
 
 export interface JobContext {
@@ -26,6 +27,26 @@ const EXCLUSIVE: ReadonlySet<string> = new Set(['migrate_postgres']);
 
 /** Git-only jobs. The rest wait in the queue while Docker is down and start once it is up (D63). */
 const NO_DOCKER: ReadonlySet<string> = new Set(['fetch', 'clone']);
+
+/**
+ * Jobs on a build's database: a lost connection to Postgres is waited out (D78). Not the project-wide ones —
+ * migrate_postgres and project deletion probe a Postgres that may be gone on purpose.
+ */
+const PG_PATIENT: ReadonlySet<string> = new Set<JobType>([
+  'build',
+  'import_backup',
+  'apply_config',
+  'start',
+  'restart',
+  'modules',
+  'tests',
+  'snapshot',
+  'restore_snapshot',
+  'delete_snapshot',
+  'export_db',
+  'drop',
+  'delete_branch',
+]);
 
 /**
  * Persistent job queue (spec 8.3 «Очередь»): one active job per branch, maxParallelBuilds heavy jobs
@@ -167,7 +188,8 @@ export class JobQueue {
     jc.log(`job ${j.id} ${j.type} ${JSON.stringify(j.params)}`);
     void (async () => {
       try {
-        await ex(this.ctx, { ...j, status: 'running' }, jc);
+        const run = (): Promise<void> => ex(this.ctx, { ...j, status: 'running' }, jc);
+        await (PG_PATIENT.has(j.type) ? withPgPatience({ waitMs: PG_WAIT_MS, signal: ac.signal, say: jc.log }, run) : run());
         this.finish(j, 'success', null);
       } catch (err) {
         const cancelled = ac.signal.aborted || (err as BmError).code === 'CANCELLED';

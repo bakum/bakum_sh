@@ -913,6 +913,8 @@ export async function runBuild(ctx: Ctx, job: JobRow, jc: JobContext): Promise<v
   const log = (l: string): void => {
     out.write(`${l}\n`);
   };
+  // D78: waits for Postgres belong in build.log next to the step that waits, not in the job log nobody opens.
+  pg.reportPgWaitsTo(log);
   const r: Run = {
     ctx,
     cfg,

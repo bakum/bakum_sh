@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import pg from 'pg';
 import { BmError, type ProjectConfig } from '@bm/shared';
 import { assertSqlIdent } from './config/templates';
@@ -25,28 +26,99 @@ function connectErrorText(err: unknown): string {
   return inner.filter(Boolean).join('; ') || e.code || String(err);
 }
 
+/** How long a job waits for Postgres to answer again (D78) — as long as `ensurePostgres` waits for a started one. */
+export const PG_WAIT_MS = 90_000;
+const PG_RETRY_MS = 2000;
+
+interface PgPatience {
+  waitMs: number;
+  signal?: AbortSignal;
+  /** Where «waiting for Postgres» lines go: the job log, a build re-targets it to build.log. */
+  say: (line: string) => void;
+}
+
+const patience = new AsyncLocalStorage<PgPatience>();
+
+/**
+ * D78: inside `fn` a failed connection to Postgres is retried for `waitMs` instead of failing at once — Docker Desktop
+ * that is still settling after a restart drops the published port for a few seconds, and a build used to fail on its
+ * database step. Only jobs run with it: the status page and other quick reads must still answer at once.
+ */
+export function withPgPatience<T>(opts: PgPatience, fn: () => Promise<T>): Promise<T> {
+  return patience.run({ ...opts }, fn);
+}
+
+/** The job's waits for Postgres are written to `say` from now on (a build writes them to its build.log). */
+export function reportPgWaitsTo(say: (line: string) => void): void {
+  const p = patience.getStore();
+  if (p) p.say = say;
+}
+
+/** Code with its own wait loop (`ensurePostgres`) — and its first check must fail fast to start a stopped container. */
+export function withoutPgPatience<T>(fn: () => Promise<T>): Promise<T> {
+  return patience.exit(fn);
+}
+
+/**
+ * Worth waiting for: the network side (refused, reset, «timeout expired», «Connection terminated») and a server that
+ * is starting or shutting down (SQLSTATE 08…, 57P01–57P03). Wrong password or a missing database will not heal.
+ */
+export function transientPgError(err: unknown): boolean {
+  if (!(err instanceof pg.DatabaseError)) return true;
+  return /^(08|57P0[1-3])/.test(err.code ?? '');
+}
+
+function pause(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const done = (): void => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener('abort', done, { once: true });
+  });
+}
+
+async function connect(cfg: PgCfg, database: string): Promise<pg.Client> {
+  const p = patience.getStore();
+  let since = 0;
+  for (;;) {
+    const client = new pg.Client({
+      host: cfg.host,
+      port: cfg.port,
+      user: cfg.user,
+      password: cfg.password,
+      database,
+      connectionTimeoutMillis: 5000,
+      application_name: 'odoo-branch-manager',
+    });
+    try {
+      await client.connect();
+      if (since && p) p.say(t('pg.back', { host: cfg.host, port: cfg.port, sec: Math.round((Date.now() - since) / 1000) }));
+      return client;
+    } catch (err) {
+      await client.end().catch(() => {});
+      const error = connectErrorText(err);
+      const fail = new BmError('PG_CONNECT', t('pg.connect', { host: cfg.host, port: cfg.port, error }));
+      if (!p || p.signal?.aborted || !transientPgError(err)) throw fail;
+      if (!since) {
+        since = Date.now();
+        p.say(t('pg.waiting', { host: cfg.host, port: cfg.port, error, sec: Math.round(p.waitMs / 1000) }));
+      }
+      if (Date.now() - since >= p.waitMs) throw fail;
+      await pause(PG_RETRY_MS, p.signal);
+      if (p.signal?.aborted) throw fail;
+    }
+  }
+}
+
 export async function withPg<T>(cfg: PgCfg, database: string, fn: (c: pg.Client) => Promise<T>): Promise<T> {
   assertLocal(cfg);
   if (!cfg.password) {
     throw new BmError('PG_NO_PASSWORD', t('pg.noPassword'));
   }
-  const client = new pg.Client({
-    host: cfg.host,
-    port: cfg.port,
-    user: cfg.user,
-    password: cfg.password,
-    database,
-    connectionTimeoutMillis: 5000,
-    application_name: 'odoo-branch-manager',
-  });
-  try {
-    await client.connect();
-  } catch (err) {
-    throw new BmError(
-      'PG_CONNECT',
-      t('pg.connect', { host: cfg.host, port: cfg.port, error: connectErrorText(err) }),
-    );
-  }
+  const client = await connect(cfg, database);
   client.on('error', () => {});
   try {
     return await fn(client);

@@ -5,7 +5,7 @@ import { BmError, type ProjectConfig } from '@bm/shared';
 import type { Ctx } from '../context';
 import { docker, dockerCli, imageExists, networkExists } from './client';
 import { ensureTraefik, TRAEFIK_PROJECT } from './traefik';
-import { pgPing } from '../pg';
+import { pgPing, withoutPgPatience } from '../pg';
 import { runtimeState } from '../state';
 import { excludedPortRanges, inPortRanges, listeningPorts } from '../util/ports';
 import { log } from '../util/logger';
@@ -239,7 +239,8 @@ async function ensureExternalPostgres(cfg: ProjectConfig, say: (l: string) => vo
 
 /** Postgres of the project is up before a branch container starts: the app's own (managed) or the user's (external). */
 export function ensurePostgres(ctx: Ctx, cfg: ProjectConfig, say: (l: string) => void = () => {}): Promise<void> {
-  return cfg.postgres.mode === 'managed' ? ensureManagedPostgres(ctx, cfg, say) : ensureExternalPostgres(cfg, say);
+  // Own wait loops here; the job's patience (D78) would delay starting a stopped container by its 90 s.
+  return withoutPgPatience(() => (cfg.postgres.mode === 'managed' ? ensureManagedPostgres(ctx, cfg, say) : ensureExternalPostgres(cfg, say)));
 }
 
 /** Project deletion: container, data volume, compose folder and the project network (Traefik is detached first). */
