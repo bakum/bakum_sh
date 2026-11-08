@@ -1057,8 +1057,8 @@
     по `wasOpenedAtLogin`.
   - Сборка: `pnpm package:mac` → `Odoo-Branch-Manager-X.Y.Z-mac-arm64.dmg`, ad-hoc подпись (`identity: "-"`,
     `hardenedRuntime: false`). Без подписи Apple Silicon не запустит изменённый бандл. Workflow
-    `.github/workflows/mac-release.yml` на `macos-14` собирает образ при публикации релиза (после typecheck и test) и
-    прикрепляет его к релизу. Windows-установщики по-прежнему собираются локально.
+    `.github/workflows/mac-release.yml` на `macos-15` (до v0.14.7 — `macos-14`, GitHub его снял) собирает образ при
+    публикации релиза (после typecheck и test) и прикрепляет его к релизу. Windows-установщики по-прежнему собираются локально.
   - Обновление (D29): ассет выбирается по платформе. На Mac скачанный и проверенный (размер, SHA-256) `.dmg`
     открывается после выхода приложения, заменить приложение в «Программах» нужно вручную.
   - Skill для ассистентов: на Mac — без Git Bash, PowerShell и `MSYS_NO_PATHCONV`. Платформа — параметр `renderSkill`,
