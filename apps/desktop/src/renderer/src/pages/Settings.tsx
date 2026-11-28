@@ -12,6 +12,7 @@ import { ProjectExportMenu } from '../components/dialogs/ProjectExport';
 import { PresetsCard } from '../components/PresetsCard';
 import { MigratePostgresCard } from '../components/dialogs/MigratePostgres';
 import { UpdatesCard } from '../components/UpdatesCard';
+import { LicenseCard } from '../components/LicenseCard';
 import { LANG_NAMES, LANGS } from '@bm/shared';
 import { t, tx } from '../i18n';
 
@@ -624,6 +625,7 @@ function AppSettings({ text, defaults, onSave, saving }: { text: string; default
   ];
   return (
     <Stack>
+      <LicenseCard />
       <UpdatesCard />
       <PresetsCard />
       <Card withBorder>

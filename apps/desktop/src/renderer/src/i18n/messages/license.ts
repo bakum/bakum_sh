@@ -1,0 +1,175 @@
+import type { Entry } from '@bm/shared';
+
+/** License key (D79): activation screen, Settings card, the author's page. */
+export default {
+  'lic.title': { uk: 'Ключ ліцензії', ru: 'Ключ лицензии', en: 'License key' },
+  'lic.intro': {
+    uk: 'Odoo Branch Manager працює з ключем, який видає автор застосунку. Вставте ключ, який вам надіслали, і натисніть «Активувати».',
+    ru: 'Odoo Branch Manager работает с ключом, который выдаёт автор приложения. Вставьте присланный вам ключ и нажмите «Активировать».',
+    en: 'Odoo Branch Manager works with a key issued by the author of the app. Paste the key you were sent and press «Activate».',
+  },
+  'lic.placeholder': { uk: 'BM1.…', ru: 'BM1.…', en: 'BM1.…' },
+  'lic.activate': { uk: 'Активувати', ru: 'Активировать', en: 'Activate' },
+  'lic.activated': { uk: 'Ключ активовано: {name}', ru: 'Ключ активирован: {name}', en: 'Key activated: {name}' },
+  'lic.checkNow': { uk: 'Перевірити зараз', ru: 'Проверить сейчас', en: 'Check now' },
+  'lic.replace': { uk: 'Замінити ключ', ru: 'Заменить ключ', en: 'Replace the key' },
+  'lic.quit': { uk: 'Вийти', ru: 'Выйти', en: 'Quit' },
+  'lic.untouched': {
+    uk: 'Контейнери збірок, бази даних і worktree не зупиняються й не видаляються.',
+    ru: 'Контейнеры сборок, базы данных и worktree не останавливаются и не удаляются.',
+    en: 'Build containers, databases and worktrees are neither stopped nor deleted.',
+  },
+
+  'lic.reason.format': {
+    uk: 'Це не схоже на ключ: скопіюйте його цілком, від «BM1.» до останнього символу.',
+    ru: 'Это не похоже на ключ: скопируйте его целиком, от «BM1.» до последнего символа.',
+    en: 'This does not look like a key: copy all of it, from «BM1.» to the last character.',
+  },
+  'lic.reason.signature': {
+    uk: 'Ключ пошкоджено або видано не для цього застосунку: попросіть автора надіслати його ще раз.',
+    ru: 'Ключ повреждён или выдан не для этого приложения: попросите автора прислать его ещё раз.',
+    en: 'The key is damaged or was not issued for this app: ask the author to send it again.',
+  },
+  'lic.reason.revoked': {
+    uk: 'Цей ключ відкликано: зверніться до автора застосунку по новий.',
+    ru: 'Этот ключ отозван: обратитесь к автору приложения за новым.',
+    en: 'This key has been revoked: ask the author of the app for a new one.',
+  },
+  'lic.reason.expired': {
+    uk: 'Термін дії цього ключа минув: зверніться до автора застосунку по новий.',
+    ru: 'Срок действия этого ключа истёк: обратитесь к автору приложения за новым.',
+    en: 'This key has expired: ask the author of the app for a new one.',
+  },
+
+  'lic.status.valid': { uk: 'діє', ru: 'действует', en: 'valid' },
+  'lic.status.missing': { uk: 'немає ключа', ru: 'нет ключа', en: 'no key' },
+  'lic.status.invalid': { uk: 'ключ недійсний', ru: 'ключ недействителен', en: 'invalid key' },
+  'lic.status.revoked': { uk: 'відкликано', ru: 'отозван', en: 'revoked' },
+  'lic.status.expired': { uk: 'термін минув', ru: 'срок истёк', en: 'expired' },
+  'lic.status.unverified': { uk: 'не перевірено', ru: 'не проверен', en: 'not verified' },
+
+  'lic.why.missing': { uk: 'Ключа ще немає.', ru: 'Ключа ещё нет.', en: 'There is no key yet.' },
+  'lic.why.invalid': {
+    uk: 'Збережений ключ недійсний (пошкоджений або виданий не для цього застосунку). Вставте ключ ще раз.',
+    ru: 'Сохранённый ключ недействителен (повреждён или выдан не для этого приложения). Вставьте ключ ещё раз.',
+    en: 'The saved key is not valid (damaged or not issued for this app). Paste the key again.',
+  },
+  'lic.why.revoked': {
+    uk: 'Ключ {name} ({email}) відкликано. Застосунок не працюватиме з ним; зверніться до автора застосунку по новий.',
+    ru: 'Ключ {name} ({email}) отозван. Приложение не будет с ним работать; обратитесь к автору приложения за новым.',
+    en: 'The key of {name} ({email}) has been revoked. The app will not work with it; ask the author of the app for a new one.',
+  },
+  'lic.why.expired': {
+    uk: 'Термін дії ключа {name} ({email}) минув. Зверніться до автора застосунку по новий.',
+    ru: 'Срок действия ключа {name} ({email}) истёк. Обратитесь к автору приложения за новым.',
+    en: 'The key of {name} ({email}) has expired. Ask the author of the app for a new one.',
+  },
+  'lic.why.unverified': {
+    uk: 'Не вдається перевірити ключ: GitHub відповідає, а список ключів не завантажується вже понад {days} {days:день|дні|днів}. Перевірте, що <b>raw.githubusercontent.com</b> і <b>api.github.com</b> не заблоковано, і натисніть «Перевірити зараз».',
+    ru: 'Не удаётся проверить ключ: GitHub отвечает, а список ключей не загружается уже больше {days} {days:дня|дней|дней}. Проверьте, что <b>raw.githubusercontent.com</b> и <b>api.github.com</b> не заблокированы, и нажмите «Проверить сейчас».',
+    en: 'The key cannot be verified: GitHub answers, but the list of keys has not loaded for more than {days} {days:day|days}. Make sure <b>raw.githubusercontent.com</b> and <b>api.github.com</b> are not blocked and press «Check now».',
+  },
+  'lic.lastError': { uk: 'Остання спроба: {error}', ru: 'Последняя попытка: {error}', en: 'Last attempt: {error}' },
+
+  'lic.card.holder': { uk: 'Видано: <b>{name}</b> ({email})', ru: 'Выдан: <b>{name}</b> ({email})', en: 'Issued to: <b>{name}</b> ({email})' },
+  'lic.card.kind.user': { uk: 'співробітник', ru: 'сотрудник', en: 'team member' },
+  'lic.card.kind.developer': { uk: 'розробник, безстроковий', ru: 'разработчик, бессрочный', en: 'developer, perpetual' },
+  'lic.card.number': { uk: 'Ключ №{id}, {kind}, від {date}', ru: 'Ключ №{id}, {kind}, от {date}', en: 'Key #{id}, {kind}, of {date}' },
+  'lic.card.until': { uk: 'Діє до {date}.', ru: 'Действует до {date}.', en: 'Valid until {date}.' },
+  'lic.card.lastList': { uk: 'Список відкликаних ключів: перевірено {date}.', ru: 'Список отозванных ключей: проверен {date}.', en: 'List of revoked keys: checked {date}.' },
+  'lic.card.neverList': {
+    uk: 'Список відкликаних ключів ще не завантажувався (без мережі застосунок працює як звичайно).',
+    ru: 'Список отозванных ключей ещё не загружался (без сети приложение работает как обычно).',
+    en: 'The list of revoked keys has not loaded yet (without a network the app works as usual).',
+  },
+  'lic.card.notEnforced': {
+    uk: 'Запуск із вихідних кодів: ключ не перевіряється, застосунок працює і без нього.',
+    ru: 'Запуск из исходников: ключ не проверяется, приложение работает и без него.',
+    en: 'Run from the sources: the key is not checked, the app works without it.',
+  },
+  'lic.card.replaceTitle': { uk: 'Новий ключ ліцензії', ru: 'Новый ключ лицензии', en: 'New license key' },
+
+  'lic.admin.title': { uk: 'Ліцензії (автор)', ru: 'Лицензии (автор)', en: 'Licenses (author)' },
+  'lic.admin.intro': {
+    uk: 'Видно лише на цьому комп’ютері: тут є закритий ключ автора (~/.bm-license/private.pem). Зробіть його резервну копію — без нього нові ключі не видати.',
+    ru: 'Видно только на этом компьютере: здесь есть закрытый ключ автора (~/.bm-license/private.pem). Сделайте его резервную копию — без него новые ключи не выдать.',
+    en: 'Visible on this computer only: the author’s private key is here (~/.bm-license/private.pem). Keep a backup of it — without it no new keys can be issued.',
+  },
+  'lic.admin.issue': { uk: 'Видати ключ', ru: 'Выдать ключ', en: 'Issue a key' },
+  'lic.admin.name': { uk: 'Ім’я', ru: 'Имя', en: 'Name' },
+  'lic.admin.email': { uk: 'Email', ru: 'Email', en: 'Email' },
+  'lic.admin.kind': { uk: 'Тип', ru: 'Тип', en: 'Kind' },
+  'lic.admin.expires': { uk: 'Діє до (необов’язково)', ru: 'Действует до (необязательно)', en: 'Valid until (optional)' },
+  'lic.admin.issued': { uk: 'Ключ для {name} — скопіюйте й надішліть:', ru: 'Ключ для {name} — скопируйте и отправьте:', en: 'Key for {name} — copy and send it:' },
+  'lic.admin.list': { uk: 'Видані ключі', ru: 'Выданные ключи', en: 'Issued keys' },
+  'lic.admin.none': { uk: 'Ключів ще не видано.', ru: 'Ключей ещё не выдано.', en: 'No keys issued yet.' },
+  'lic.admin.col.number': { uk: '№', ru: '№', en: '#' },
+  'lic.admin.col.who': { uk: 'Кому', ru: 'Кому', en: 'Issued to' },
+  'lic.admin.col.date': { uk: 'Видано', ru: 'Выдан', en: 'Issued' },
+  'lic.admin.col.state': { uk: 'Стан', ru: 'Состояние', en: 'State' },
+  'lic.admin.active': { uk: 'діє', ru: 'действует', en: 'active' },
+  'lic.admin.revokedAt': { uk: 'відкликано {date}', ru: 'отозван {date}', en: 'revoked {date}' },
+  'lic.admin.copyKey': { uk: 'Копіювати ключ', ru: 'Копировать ключ', en: 'Copy the key' },
+  'lic.admin.revoke': { uk: 'Відкликати', ru: 'Отозвать', en: 'Revoke' },
+  'lic.admin.revokeConfirm': {
+    uk: 'Відкликати ключ №{id} ({name})?',
+    ru: 'Отозвать ключ №{id} ({name})?',
+    en: 'Revoke key #{id} ({name})?',
+  },
+  'lic.admin.revokeDetail': {
+    uk: 'Номер ключа буде додано до licenses/revoked.json. Скасувати відкликання не можна: копія, що вже побачила номер у списку, лишиться заблокованою. Щоб відкликання подіяло, опублікуйте список.',
+    ru: 'Номер ключа будет добавлен в licenses/revoked.json. Отменить отзыв нельзя: копия, которая уже увидела номер в списке, останется заблокированной. Чтобы отзыв подействовал, опубликуйте список.',
+    en: 'The key number is added to licenses/revoked.json. A revocation cannot be undone: a copy that has seen the number in the list stays blocked. Publish the list for the revocation to take effect.',
+  },
+  'lic.admin.revoked': { uk: 'Ключ №{id} відкликано. Опублікуйте список.', ru: 'Ключ №{id} отозван. Опубликуйте список.', en: 'Key #{id} revoked. Publish the list.' },
+  'lic.admin.repo': { uk: 'Папка репозиторію застосунку', ru: 'Папка репозитория приложения', en: 'App repository folder' },
+  'lic.admin.repoHint': {
+    uk: 'клон bakum/bakum_sh: сюди пишеться licenses/revoked.json',
+    ru: 'клон bakum/bakum_sh: сюда пишется licenses/revoked.json',
+    en: 'a clone of bakum/bakum_sh: licenses/revoked.json is written here',
+  },
+  'lic.admin.chooseRepo': { uk: 'Вибрати…', ru: 'Выбрать…', en: 'Choose…' },
+  'lic.admin.unpublished': {
+    uk: 'Список відкликаних ключів змінено, але ще не опубліковано: копії співробітників його не бачать.',
+    ru: 'Список отозванных ключей изменён, но ещё не опубликован: копии сотрудников его не видят.',
+    en: 'The list of revoked keys has changed but is not published yet: team members’ copies do not see it.',
+  },
+  'lic.admin.publish': { uk: 'Опублікувати відкликання', ru: 'Опубликовать отзыв', en: 'Publish the revocation' },
+  'lic.admin.publishConfirm': { uk: 'Опублікувати список відкликаних ключів?', ru: 'Опубликовать список отозванных ключей?', en: 'Publish the list of revoked keys?' },
+  'lic.admin.publishDetail': {
+    uk: 'У {dir}: git commit лише файлу licenses/revoked.json і git push origin master. Копії співробітників побачать відкликання протягом 6 годин або під час наступного запуску.',
+    ru: 'В {dir}: git commit только файла licenses/revoked.json и git push origin master. Копии сотрудников увидят отзыв в течение 6 часов или при следующем запуске.',
+    en: 'In {dir}: git commit of licenses/revoked.json only and git push origin master. Team members’ copies see the revocation within 6 hours or on their next start.',
+  },
+  'lic.admin.published': { uk: 'Список відкликаних ключів опубліковано.', ru: 'Список отозванных ключей опубликован.', en: 'The list of revoked keys is published.' },
+
+  'lic.admin.err.noPrivateKey': {
+    uk: 'Немає закритого ключа автора на цьому комп’ютері (~/.bm-license/private.pem).',
+    ru: 'Нет закрытого ключа автора на этом компьютере (~/.bm-license/private.pem).',
+    en: 'The author’s private key is not on this computer (~/.bm-license/private.pem).',
+  },
+  'lic.admin.err.badInput': { uk: 'Перевірте поля: {message}', ru: 'Проверьте поля: {message}', en: 'Check the fields: {message}' },
+  'lic.admin.err.badList': {
+    uk: 'licenses/revoked.json у вибраній папці підписано іншим ключем або пошкоджено: {message}',
+    ru: 'licenses/revoked.json в выбранной папке подписан другим ключом или повреждён: {message}',
+    en: 'licenses/revoked.json in the chosen folder is signed with another key or damaged: {message}',
+  },
+  'lic.admin.err.noRepo': {
+    uk: 'Спочатку виберіть папку репозиторію застосунку.',
+    ru: 'Сначала выберите папку репозитория приложения.',
+    en: 'Choose the app repository folder first.',
+  },
+  'lic.admin.err.notRepo': { uk: 'Це не git-репозиторій: {message}', ru: 'Это не git-репозиторий: {message}', en: 'This is not a git repository: {message}' },
+  'lic.admin.err.notMaster': {
+    uk: 'У папці репозиторію відкрито гілку {message}, а список читається з master: перемкніться на master і повторіть.',
+    ru: 'В папке репозитория открыта ветка {message}, а список читается из master: переключитесь на master и повторите.',
+    en: 'The repository folder is on branch {message}, but the list is read from master: switch to master and try again.',
+  },
+  'lic.admin.err.otherCommits': {
+    uk: 'У master є неопубліковані коміти з іншими файлами ({message}): push відправив би й їх. Опублікуйте їх самі або приберіть, потім повторіть.',
+    ru: 'В master есть неопубликованные коммиты с другими файлами ({message}): push отправил бы и их. Опубликуйте их сами или уберите, потом повторите.',
+    en: 'master has unpublished commits with other files ({message}): the push would send them too. Publish or remove them yourself, then try again.',
+  },
+  'lic.admin.err.git': { uk: 'Помилка git: {message}', ru: 'Ошибка git: {message}', en: 'git error: {message}' },
+  'lic.admin.err.nothing': { uk: 'Публікувати нічого: список уже опубліковано.', ru: 'Публиковать нечего: список уже опубликован.', en: 'Nothing to publish: the list is already published.' },
+} satisfies Record<string, Entry>;

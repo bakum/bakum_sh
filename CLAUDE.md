@@ -105,6 +105,11 @@ external to managed. New projects are created managed (D36).
 listens); main writes `<localDir>/bin/{bm.cmd,bm,cli.js}` on every start (`src/main/cli-install.ts`, client
 `src/main/cli.ts` — Node built-ins only). Commands enqueue jobs and stream their log; protected branches are refused.
 
+**License (D79).** `core/src/license.ts` (node:* only — `scripts/license.mjs` loads it with type stripping; main
+imports it as `@bm/core/license`): Ed25519 keys, signed `licenses/revoked.json`. Main (`src/main/license.ts`) starts
+Core only with a valid key in packaged builds (`BM_LICENSE_ENFORCE=1` from the sources); `LicenseGate` in the renderer
+shows the activation screen. The author's private key is `~/.bm-license/private.pem` — never in the repository.
+
 **Runtime / reconcile.** `core/src/runtime.ts` fires `onStart` / `onDockerUp` hooks (Traefik, managed Postgres,
 reconcile). `reconcile.ts` compares registry vs Docker labels, worktrees and databases and only reports discrepancies
 and orphans (Status page); nothing is deleted without the user.

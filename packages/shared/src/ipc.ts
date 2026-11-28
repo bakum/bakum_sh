@@ -403,7 +403,9 @@ export type CoreToMain =
   | { kind: 'busy'; activeJobs: number }
   | { kind: 'tray'; state: 'ok' | 'building' | 'error'; menu: TrayProject[] }
   | { kind: 'appConfig'; config: AppConfig }
-  | { kind: 'log'; level: 'info' | 'warn' | 'error'; msg: string };
+  | { kind: 'log'; level: 'info' | 'warn' | 'error'; msg: string }
+  /** A fetch from github.com succeeded: the license check knows GitHub answers (D79). */
+  | { kind: 'githubReachable'; at: string };
 
 export interface TrayProject {
   id: string;

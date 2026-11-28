@@ -12,6 +12,7 @@ import backups from './backups';
 import branchSettings from './branchSettings';
 import addProject from './addProject';
 import settings from './settings';
+import license from './license';
 
 /** All renderer dictionaries (D69); keys are prefixed by area so the spread never overwrites. */
 export const messages = {
@@ -28,4 +29,5 @@ export const messages = {
   ...branchSettings,
   ...addProject,
   ...settings,
+  ...license,
 } satisfies Record<string, Entry>;

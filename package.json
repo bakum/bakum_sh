@@ -18,7 +18,8 @@
     "postinstall": "pnpm --filter @bm/desktop rebuild-native",
     "version:check": "node scripts/version.mjs check",
     "version:info": "node scripts/version.mjs info",
-    "release": "node scripts/version.mjs release"
+    "release": "node scripts/version.mjs release",
+    "license": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/license.mjs"
   },
   "author": "Bakum Viacheslav"
 }

@@ -23,6 +23,9 @@ import { isAllowedExternal } from './security';
 import { resolveDirs } from './migrate-dirs';
 import { dirRoots } from './platform-dirs';
 import { Updater } from './updater';
+import { License } from './license';
+import { authorKeyPresent, LicenseAdmin } from './license-admin';
+import { LICENSE_LIST_URLS } from '@bm/core/license';
 import { cliPipeName, installCliLaunchers } from './cli-install';
 import { t } from './i18n';
 
@@ -66,6 +69,9 @@ let updater: Updater | null = null;
 let pendingInstaller: string | null = null;
 let startupCheckDone = false;
 let cliBin: string | null = null;
+let license: License | null = null;
+/** Core is started: the license gate is open (D79). */
+let coreRunning = false;
 // Texts follow app.yaml `language` (D69); until Core sends it, the default language.
 setLangSource(() => appConfig?.language);
 
@@ -278,6 +284,7 @@ async function requestQuit(): Promise<void> {
 async function doQuit(cancelJobs: boolean): Promise<void> {
   quitting = true;
   saveWindowState();
+  writeCliLocked(false);
   await core?.stop(cancelJobs);
   tray?.destroy();
   if (pendingInstaller) launchInstaller(pendingInstaller);
@@ -361,6 +368,8 @@ function updateSettings(): { repository: string; includePrerelease: boolean } {
 async function checkUpdates(manual: boolean): Promise<void> {
   if (!updater) return;
   const s = await updater.check(manual);
+  // GitHub answered: the license check counts it (D79).
+  if (s.status === 'none' || s.status === 'available') license?.githubReachable();
   const fromTray = manual === true && !win?.isVisible();
   if (s.status === 'available' && (manual || !s.skipped) && Notification.isSupported()) {
     const n = new Notification({ title: t('update.availableTitle', { version: s.latest }), body: t('update.availableBody', { current: s.current }) });
@@ -431,6 +440,9 @@ function onCoreMessage(msg: CoreToMain): void {
     }
     case 'log':
       log[msg.level]({ src: 'core' }, msg.msg);
+      break;
+    case 'githubReachable':
+      license?.githubReachable(new Date(msg.at));
       break;
     case 'ready':
       break;
@@ -529,6 +541,63 @@ function registerIpc(): void {
     updater?.skip();
     return updater?.state ?? null;
   });
+  // License (D79).
+  ipcMain.handle('bm:license:get', () => license?.state ?? null);
+  ipcMain.handle('bm:license:check', () => license?.check() ?? null);
+  ipcMain.handle('bm:license:activate', (_e, key: string) => license?.activate(String(key)) ?? { ok: false, reason: 'format' });
+  // The author's page: refused unless the license state says it is available here.
+  const admin = new LicenseAdmin(log);
+  const adminOnly = <T>(fn: () => T | Promise<T>) =>
+    license?.state.admin ? fn() : { ok: false as const, code: 'noPrivateKey' as const, message: '' };
+  ipcMain.handle('bm:license:admin:overview', () => adminOnly(() => admin.overview()));
+  ipcMain.handle('bm:license:admin:issue', (_e, input: { name: string; email: string; kind: 'user' | 'developer'; expiresAt: string | null }) =>
+    adminOnly(() => admin.issue({ name: String(input.name), email: String(input.email), kind: input.kind === 'developer' ? 'developer' : 'user', expiresAt: input.expiresAt || null })),
+  );
+  ipcMain.handle('bm:license:admin:revoke', (_e, id: number) => adminOnly(() => admin.revoke(Number(id))));
+  ipcMain.handle('bm:license:admin:setRepoDir', (_e, dir: string) => adminOnly(() => admin.setRepoDir(String(dir))));
+  ipcMain.handle('bm:license:admin:publish', () => adminOnly(() => admin.publish()));
+}
+
+// ---------- license gate (docs/decisions.md D79) ----------
+/** Starts Core when the license allows it, stops it when the key becomes revoked / unverified while running. */
+function applyLicenseGate(): void {
+  if (!license || !core) return;
+  if (license.open && !coreRunning) {
+    coreRunning = true;
+    writeCliLocked(false);
+    log.info({ status: license.state.status, enforced: license.state.enforced }, 'license: core started');
+    core.start();
+    sendCorePort();
+  } else if (!license.open && coreRunning) {
+    coreRunning = false;
+    writeCliLocked(true);
+    const status = license.state.status;
+    log.warn({ status }, 'license: core stopped');
+    // Jobs are interrupted as on «Выход» with cancel; build containers, databases and worktrees stay (safety rules).
+    void core.stop(true).then(() => {
+      activeJobs = 0;
+      trayProjects = [];
+      trayState = 'idle';
+      rebuildTrayMenu();
+    });
+    if (Notification.isSupported()) {
+      const n = new Notification({ title: t(`license.stopped.${status === 'revoked' || status === 'unverified' || status === 'expired' ? status : 'other'}`), body: t('license.stoppedBody') });
+      n.on('click', () => showWindow());
+      n.show();
+    }
+  }
+}
+
+/** The bm client says «no license» instead of «the app is not running» while Core is held back. */
+function writeCliLocked(locked: boolean): void {
+  if (!cliBin) return;
+  const file = path.join(cliBin, 'locked');
+  try {
+    if (locked) fs.writeFileSync(file, '1');
+    else fs.rmSync(file, { force: true });
+  } catch (err) {
+    log.warn({ err }, 'cli lock marker not written');
+  }
 }
 
 // ---------- boot ----------
@@ -576,7 +645,33 @@ async function boot(): Promise<void> {
     sendCorePort();
     win?.webContents.send('bm:core-status', { state: 'restarted', at: new Date().toISOString() });
   });
-  core.start();
+  // License (D79): Core starts only with a valid key; runs from the sources are not checked unless asked to.
+  const testListUrl = app.isPackaged ? null : (process.env.BM_LICENSE_LIST_URL ?? null);
+  license = new License({
+    configDir,
+    userDataDir: app.getPath('userData'),
+    log,
+    enforced: app.isPackaged || process.env.BM_LICENSE_ENFORCE === '1',
+    listUrls: testListUrl ? [testListUrl] : LICENSE_LIST_URLS,
+    admin: ({ kind }) => authorKeyPresent() && (kind === 'developer' || !app.isPackaged),
+    userAgent: `Odoo-Branch-Manager/${__BM_VERSION__}`,
+    onChange: (s) => {
+      win?.webContents.send('bm:license-state', s);
+      applyLicenseGate();
+    },
+  });
+  log.info({ status: license.state.status, enforced: license.state.enforced, id: license.state.holder?.id ?? null }, 'license');
+  applyLicenseGate();
+  if (!license.open) {
+    writeCliLocked(true);
+    // Without Core there is no app.yaml to start the update check: do it anyway, an update may be the way out.
+    setTimeout(() => {
+      if (startupCheckDone) return;
+      startupCheckDone = true;
+      void checkUpdates(false);
+    }, 8000);
+  }
+  license.start();
 
   tray = new Tray(trayImage('idle'));
   tray.on('click', () => showWindow());

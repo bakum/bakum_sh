@@ -1,4 +1,15 @@
-import type { MethodName, MethodParams, MethodResult, Topic, UpdateState } from '@bm/shared';
+import type {
+  LicenseActivateResult,
+  LicenseAdminOverview,
+  LicenseAdminResult,
+  LicenseIssued,
+  LicenseState,
+  MethodName,
+  MethodParams,
+  MethodResult,
+  Topic,
+  UpdateState,
+} from '@bm/shared';
 
 export type CoreStatus = { state: 'connected' | 'restarted' | 'disconnected'; at: string };
 
@@ -21,6 +32,21 @@ export interface BmDesktop {
     install(): Promise<{ ok: boolean; message?: string }>;
     skip(): Promise<UpdateState | null>;
     onState(cb: (s: UpdateState) => void): () => void;
+  };
+  /** License key and its revocation check (D79). */
+  license: {
+    get(): Promise<LicenseState | null>;
+    check(): Promise<LicenseState | null>;
+    activate(key: string): Promise<LicenseActivateResult>;
+    onState(cb: (s: LicenseState) => void): () => void;
+    /** The author's page: issue and revoke keys (only where `LicenseState.admin`). */
+    admin: {
+      overview(): Promise<LicenseAdminResult<LicenseAdminOverview>>;
+      issue(input: { name: string; email: string; kind: 'user' | 'developer'; expiresAt: string | null }): Promise<LicenseAdminResult<LicenseIssued>>;
+      revoke(id: number): Promise<LicenseAdminResult<number>>;
+      setRepoDir(dir: string): Promise<LicenseAdminResult<string>>;
+      publish(): Promise<LicenseAdminResult<string>>;
+    };
   };
 }
 

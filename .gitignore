@@ -10,3 +10,6 @@ test-results/
 /tmp/
 /apps/desktop/resources/icon.ico
 /apps/desktop/resources/icon.png
+
+# License signing key (docs/decisions.md D79) — never in the repository
+*.pem

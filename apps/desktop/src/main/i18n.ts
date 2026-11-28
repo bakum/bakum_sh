@@ -32,6 +32,16 @@ export const mainMessages = {
   'quit.stay': { uk: 'Залишитися', ru: 'Остаться', en: 'Stay' },
   'quit.afterJobs': { uk: 'Вихід після завершення поточних завдань.', ru: 'Выход после завершения текущих задач.', en: 'Quitting once the current jobs finish.' },
 
+  'license.stopped.revoked': { uk: 'Ключ ліцензії відкликано', ru: 'Ключ лицензии отозван', en: 'The license key has been revoked' },
+  'license.stopped.unverified': { uk: 'Не вдається перевірити ключ ліцензії', ru: 'Не удаётся проверить ключ лицензии', en: 'The license key cannot be verified' },
+  'license.stopped.expired': { uk: 'Термін дії ключа ліцензії минув', ru: 'Срок действия ключа лицензии истёк', en: 'The license key has expired' },
+  'license.stopped.other': { uk: 'Ключ ліцензії недійсний', ru: 'Ключ лицензии недействителен', en: 'The license key is not valid' },
+  'license.stoppedBody': {
+    uk: 'Застосунок зупинив роботу; контейнери збірок і бази даних не зачеплено. Відкрийте вікно, щоб дізнатися, що робити далі.',
+    ru: 'Приложение остановило работу; контейнеры сборок и базы данных не тронуты. Откройте окно, чтобы узнать, что делать дальше.',
+    en: 'The app has stopped working; build containers and databases are untouched. Open the window to see what to do next.',
+  },
+
   'update.notReady': { uk: 'Перевірка оновлень не готова', ru: 'Проверка обновлений не готова', en: 'The update check is not ready' },
   'update.none': {
     uk: 'Немає доступного оновлення: спочатку перевірте оновлення',

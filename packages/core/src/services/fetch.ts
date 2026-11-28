@@ -34,11 +34,18 @@ export async function fetchExecutor(ctx: Ctx, job: JobRow, jc: JobContext): Prom
     jc.log(`fetch failed: ${fetchError}`);
   }
   ctx.db.update(projects).set({ lastFetchAt: nowIso(), lastFetchError: fetchError }).where(eq(projects.id, cfg.id)).run();
+  // The license check tells «no network» from «the revocation list is blocked» by this (D79).
+  if (!fetchError && isGithubUrl(cfg.repo.url)) ctx.toMain({ kind: 'githubReachable', at: nowIso() });
   await processRefs(ctx, cfg, jc);
   // Only a successful fetch says a branch is gone: after an error the mirror still has the old refs.
   if (!fetchError) await pruneGoneBranches(ctx, cfg, jc);
   bus.emit({ type: 'project.changed', projectId: cfg.id });
   if (fetchError) throw new Error(`git fetch: ${fetchError}`);
+}
+
+/** https://[user@]github.com/…, git@github.com:…, ssh://git@github.com/… */
+export function isGithubUrl(url: string | undefined): boolean {
+  return !!url && /^(?:https?:\/\/(?:[^@/]+@)?|ssh:\/\/(?:[^@/]+@)?|[^@/:]+@)github\.com[:/]/i.test(url.trim());
 }
 
 export async function processRefs(ctx: Ctx, cfg: ProjectConfig, jc?: JobContext): Promise<void> {

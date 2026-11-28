@@ -3,7 +3,7 @@
  * The renderer never sees the port, Node or Electron objects.
  */
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { ClientMessage, ServerMessage, UpdateState } from '@bm/shared';
+import type { ClientMessage, LicenseState, ServerMessage, UpdateState } from '@bm/shared';
 import type { BmApi, CoreStatus } from './api';
 
 let port: MessagePort | null = null;
@@ -111,6 +111,23 @@ const api: BmApi = {
         const h = (_e: unknown, s: UpdateState) => cb(s);
         ipcRenderer.on('bm:update-state', h);
         return () => ipcRenderer.off('bm:update-state', h);
+      },
+    },
+    license: {
+      get: () => ipcRenderer.invoke('bm:license:get'),
+      check: () => ipcRenderer.invoke('bm:license:check'),
+      activate: (key) => ipcRenderer.invoke('bm:license:activate', key),
+      onState(cb) {
+        const h = (_e: unknown, s: LicenseState) => cb(s);
+        ipcRenderer.on('bm:license-state', h);
+        return () => ipcRenderer.off('bm:license-state', h);
+      },
+      admin: {
+        overview: () => ipcRenderer.invoke('bm:license:admin:overview'),
+        issue: (input) => ipcRenderer.invoke('bm:license:admin:issue', input),
+        revoke: (id) => ipcRenderer.invoke('bm:license:admin:revoke', id),
+        setRepoDir: (dir) => ipcRenderer.invoke('bm:license:admin:setRepoDir', dir),
+        publish: () => ipcRenderer.invoke('bm:license:admin:publish'),
       },
     },
   },

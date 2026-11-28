@@ -457,6 +457,58 @@ export interface GitBranchInfo {
   source: 'remote' | 'local' | 'both';
 }
 
+/** A license key's content (docs/decisions.md D79). */
+export interface LicenseHolder {
+  /** Key number: what the revocation list names. */
+  id: number;
+  kind: 'user' | 'developer';
+  name: string;
+  email: string;
+  issuedAt: string;
+  expiresAt: string | null;
+}
+
+export type LicenseStatus = 'valid' | 'missing' | 'invalid' | 'revoked' | 'expired' | 'unverified';
+
+/** License state kept by main (D79); the renderer shows the activation screen while an enforced license is not valid. */
+export interface LicenseState {
+  status: LicenseStatus;
+  /** False for runs from the sources (`pnpm dev` / `pnpm start`): nothing is blocked. */
+  enforced: boolean;
+  holder: LicenseHolder | null;
+  /** Last revocation list received with a valid signature. */
+  listOkAt: string | null;
+  /** Last sign that GitHub answers (a fetch from github.com, an update check). */
+  githubOkAt: string | null;
+  checking: boolean;
+  /** Why the last list download failed (informational: without a network the app keeps working). */
+  listError: string | null;
+  /** How many days GitHub may answer while the list does not come before the status becomes `unverified`. */
+  graceDays: number;
+  /** The author's page (issue / revoke) is available on this computer. */
+  admin: boolean;
+}
+
+/** A key issued by the author (local registry `~/.bm-license/issued.json`, D79). */
+export interface LicenseIssued extends LicenseHolder {
+  key: string;
+  revokedAt: string | null;
+}
+
+export type LicenseActivateResult = { ok: true; state: LicenseState } | { ok: false; reason: 'format' | 'signature' | 'revoked' | 'expired' };
+
+export type LicenseAdminErrorCode = 'noPrivateKey' | 'badInput' | 'badList' | 'noRepo' | 'notRepo' | 'notMaster' | 'otherCommits' | 'git' | 'nothing';
+export type LicenseAdminResult<T> = { ok: true; result: T } | { ok: false; code: LicenseAdminErrorCode; message: string };
+
+export interface LicenseAdminOverview {
+  /** Newest first. */
+  issued: LicenseIssued[];
+  /** The author's clone of the app repository where `licenses/revoked.json` is written. */
+  repoDir: string | null;
+  /** `licenses/revoked.json` has changes not yet committed and pushed. */
+  unpublished: boolean;
+}
+
 /** Application update state (main process updater, docs/decisions.md D29). */
 export interface UpdateState {
   status: 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'installing' | 'error';

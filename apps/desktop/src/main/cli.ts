@@ -21,7 +21,14 @@ const TEXTS = {
     en: 'Odoo Branch Manager is not running: start the app and run the command again',
   },
   noLink: { uk: 'Немає зв’язку з Odoo Branch Manager: ', ru: 'Нет связи с Odoo Branch Manager: ', en: 'No connection to Odoo Branch Manager: ' },
+  locked: {
+    uk: 'Odoo Branch Manager не працює без дійсного ключа ліцензії: відкрийте вікно застосунку',
+    ru: 'Odoo Branch Manager не работает без действительного ключа лицензии: откройте окно приложения',
+    en: 'Odoo Branch Manager does not work without a valid license key: open the app window',
+  },
 };
+/** Main leaves this file next to cli.js while the license holds Core back (D79). */
+const locked = fs.existsSync(path.join(path.dirname(process.argv[1] ?? ''), 'locked'));
 const lang = ((): 'uk' | 'ru' | 'en' => {
   try {
     const l = fs.readFileSync(path.join(path.dirname(process.argv[1] ?? ''), 'lang'), 'utf8').trim();
@@ -59,7 +66,7 @@ sock.on('error', (err: NodeJS.ErrnoException) => {
   process.stderr.write(
     // ECONNREFUSED: the socket file of a Core that has exited (macOS).
     err.code === 'ENOENT' || err.code === 'ECONNREFUSED'
-      ? `${TEXTS.notRunning[lang]}\n`
+      ? `${TEXTS[locked ? 'locked' : 'notRunning'][lang]}\n`
       : `${TEXTS.noLink[lang]}${err.message}\n`,
   );
   code = 2;

@@ -36,6 +36,8 @@ export class CoreHost extends EventEmitter {
   }
 
   start(): void {
+    // A start after stop() (the license gate opening again, D79) restarts on crashes as usual.
+    this.stopping = false;
     this.generation++;
     const entry = path.join(__dirname, 'core.js');
     const proc = utilityProcess.fork(entry, [], {
