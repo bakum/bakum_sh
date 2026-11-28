@@ -73,7 +73,7 @@ export default {
 
   'lic.card.holder': { uk: 'Видано: <b>{name}</b> ({email})', ru: 'Выдан: <b>{name}</b> ({email})', en: 'Issued to: <b>{name}</b> ({email})' },
   'lic.card.kind.user': { uk: 'співробітник', ru: 'сотрудник', en: 'team member' },
-  'lic.card.kind.developer': { uk: 'розробник, безстроковий', ru: 'разработчик, бессрочный', en: 'developer, perpetual' },
+  'lic.card.kind.developer': { uk: 'розробник', ru: 'разработчик', en: 'developer' },
   'lic.card.number': { uk: 'Ключ №{id}, {kind}, від {date}', ru: 'Ключ №{id}, {kind}, от {date}', en: 'Key #{id}, {kind}, of {date}' },
   'lic.card.until': { uk: 'Діє до {date}.', ru: 'Действует до {date}.', en: 'Valid until {date}.' },
   'lic.card.lastList': { uk: 'Список відкликаних ключів: перевірено {date}.', ru: 'Список отозванных ключей: проверен {date}.', en: 'List of revoked keys: checked {date}.' },
@@ -99,7 +99,12 @@ export default {
   'lic.admin.name': { uk: 'Ім’я', ru: 'Имя', en: 'Name' },
   'lic.admin.email': { uk: 'Email', ru: 'Email', en: 'Email' },
   'lic.admin.kind': { uk: 'Тип', ru: 'Тип', en: 'Kind' },
-  'lic.admin.expires': { uk: 'Діє до (необов’язково)', ru: 'Действует до (необязательно)', en: 'Valid until (optional)' },
+  'lic.admin.expires': { uk: 'Діє до', ru: 'Действует до', en: 'Valid until' },
+  'lic.admin.formHint': {
+    uk: 'Без дати ключ безстроковий, доки його не відкликано. Ключ розробника працює й без мережі та відкриває цю сторінку на комп’ютері із закритим ключем.',
+    ru: 'Без даты ключ бессрочный, пока его не отозвали. Ключ разработчика работает и без сети и открывает эту страницу на компьютере с закрытым ключом.',
+    en: 'Without a date the key never expires until it is revoked. A developer key also works offline and opens this page on a computer with the private key.',
+  },
   'lic.admin.issued': { uk: 'Ключ для {name} — скопіюйте й надішліть:', ru: 'Ключ для {name} — скопируйте и отправьте:', en: 'Key for {name} — copy and send it:' },
   'lic.admin.list': { uk: 'Видані ключі', ru: 'Выданные ключи', en: 'Issued keys' },
   'lic.admin.none': { uk: 'Ключів ще не видано.', ru: 'Ключей ещё не выдано.', en: 'No keys issued yet.' },

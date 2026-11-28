@@ -106,11 +106,14 @@ export function LicenseAdminCard() {
               ]}
             />
           </Stack>
-          <TextInput type="date" label={t('lic.admin.expires')} value={expires} onChange={(e) => setExpires(e.currentTarget.value)} w={180} />
+          <TextInput type="date" label={t('lic.admin.expires')} value={expires} onChange={(e) => setExpires(e.currentTarget.value)} w={170} />
           <Button loading={busy === 'issue'} disabled={!name.trim() || !email.trim()} onClick={() => void issue()} data-testid="lic-admin-issue">
             {t('lic.admin.issue')}
           </Button>
         </Group>
+        <Text size="xs" c="dimmed">
+          {t('lic.admin.formHint')}
+        </Text>
         {issued && (
           <Alert color="teal" withCloseButton onClose={() => setIssued(null)}>
             <Stack gap={6}>
