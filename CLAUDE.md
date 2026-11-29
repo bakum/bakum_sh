@@ -29,7 +29,12 @@ pnpm --filter @bm/core test -t "part of a test name"
 pnpm package          # NSIS installer + portable exe → apps/desktop/dist
 pnpm package:mac      # arm64 .dmg (macOS only; CI does it: .github/workflows/mac-release.yml on release published)
 pnpm release patch    # bump all package.json, turn [Unreleased] into [X.Y.Z] — date, commit «Release vX.Y.Z», tag; never pushes
+pnpm guide            # Russian user guide docs/Odoo-Branch-Manager-user-guide-ru.docx (Word fills the TOC on Windows)
 ```
+
+The user guide text lives in `scripts/make-guide.mjs`; its screenshots in `docs/guide/` come from
+`apps/desktop/scripts/shots-guide.mjs` (dev profile, real Docker). When UI labels or behaviour described there change,
+update the text, and re-take the screenshots when the screens change.
 
 A GitHub release (tag `vX.Y.Z`, assets `Odoo-Branch-Manager-Setup-X.Y.Z.exe` and `…-Portable-X.Y.Z.exe`) is what
 installed copies auto-update from; the updater checks size and SHA-256 of the asset. The macOS image
