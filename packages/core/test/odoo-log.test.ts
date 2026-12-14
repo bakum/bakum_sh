@@ -27,7 +27,7 @@ describe('parseOdooLog (spec 8.8)', () => {
   it('reads the test summary and FAIL entries', () => {
     const r = parseOdooLog(log.split('\n'));
     // The WARNING comes from module loading, not from a test: tests stay green-or-red, not orange.
-    expect(r.tests).toEqual({ passed: 10, failed: 1, errors: 1, warnings: 0, failures: ['FAIL: TestLead.test_assign'] });
+    expect(r.tests).toEqual({ passed: 10, failed: 1, errors: 1, warnings: 0, failures: ['FAIL: TestLead.test_assign'], skipped: 0, browserSkipped: 0 });
   });
 
   it('counts warnings of test loggers as test warnings, parsing line by line', () => {
@@ -42,7 +42,22 @@ describe('parseOdooLog (spec 8.8)', () => {
     }
     const r = p.result();
     expect(r.warnings).toBe(3);
-    expect(r.tests).toEqual({ passed: 4, failed: 0, errors: 0, warnings: 2, failures: [] });
+    expect(r.tests).toEqual({ passed: 4, failed: 0, errors: 0, warnings: 2, failures: [], skipped: 0, browserSkipped: 0 });
+  });
+
+  it('counts skipped tests apart from passed ones and tells browser tests that could not run', () => {
+    // Lines as Odoo 19 writes them (`OdooTestResult.addSkip`); "of N tests" includes the started skipped tests.
+    const r = parseOdooLog([
+      '2026-12-14 17:19:21,496 1 INFO db odoo.addons.demz_partner_request.tests.test_tour: skipped TestTour.test_filter : websocket-client module is not installed',
+      '2026-12-14 17:19:21,611 1 INFO db odoo.addons.demz_partner_request.tests.test_tour: skipped TestTour.test_card : Chrome executable not found',
+      '2026-12-14 17:18:42,772 1 INFO db odoo.addons.demz_crm.tests.test_kind: skipped TestKind.test_role : «Покупці» is the potential client kind on this database',
+      // A skip in setUpClass is not a started test: it is not in "of N tests".
+      '2026-12-14 17:18:43,000 1 INFO db odoo.addons.demz_crm.tests.test_x: skipped setUpClass (odoo.addons.demz_crm.tests.test_x.TestX) : no data',
+      // Not a test logger: not a skipped test.
+      '2026-12-14 17:18:44,000 1 INFO db odoo.modules.loading: skipped something : else',
+      "2026-12-14 17:19:36,697 1 INFO db odoo.tests.result: 0 failed, 0 error(s) of 104 tests when loading database 'db'",
+    ]);
+    expect(r.tests).toEqual({ passed: 101, failed: 0, errors: 0, warnings: 0, failures: [], skipped: 4, browserSkipped: 2 });
   });
 
   it('reads the Odoo 16 ERROR: entries with a traceback on the next lines', () => {
@@ -53,7 +68,7 @@ describe('parseOdooLog (spec 8.8)', () => {
       'KeyError: 1',
       '2026-09-28 08:00:02,000 7 ERROR db odoo.service.server: 0 failed, 1 error(s) of 2 tests when loading database \'db\'',
     ]);
-    expect(r.tests).toEqual({ passed: 1, failed: 0, errors: 1, warnings: 0, failures: ['ERROR: TestA.test_b'] });
+    expect(r.tests).toEqual({ passed: 1, failed: 0, errors: 1, warnings: 0, failures: ['ERROR: TestA.test_b'], skipped: 0, browserSkipped: 0 });
   });
 
   it('reports no tests when there is no summary line and ignores ANSI colours', () => {

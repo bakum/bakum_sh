@@ -56,6 +56,17 @@ export default {
     ru: 'Тестов: {total}, пройдено {passed}, упало {failed}, ошибок {errors}, предупреждений {warnings}',
     en: 'Tests: {total}, {passed} passed, {failed} failed, {errors} errors, {warnings} warnings',
   },
+  'tests.skipped': {
+    uk: 'Пропущено {n}: Odoo їх не запускав (причини — рядки «skipped» у tests.log), у «пройдено» вони не входять',
+    ru: 'Пропущено {n}: Odoo их не запускал (причины — строки «skipped» в tests.log), в «пройдено» они не входят',
+    en: '{n} skipped: Odoo did not run them (the reasons are the «skipped» lines in tests.log); they are not counted as passed',
+  },
+  'tests.noBrowser': {
+    uk: 'З них {n} у браузері (HttpCase / tour): в образі збірки немає Chrome або websocket-client — додайте їх в образ (Dockerfile проєкту)',
+    ru: 'Из них {n} в браузере (HttpCase / tour): в образе сборки нет Chrome или websocket-client — добавьте их в образ (Dockerfile проекта)',
+    en: '{n} of them run in a browser (HttpCase / tour): the build image has no Chrome or websocket-client; add both to the image (the project\'s Dockerfile)',
+  },
+  'tests.badgeSkipped': { uk: 'пропущено {n}', ru: 'пропущено {n}', en: '{n} skipped' },
   'tests.more': { uk: '… ще {n}', ru: '… ещё {n}', en: '… {n} more' },
   'tests.click': { uk: 'Клік — tests.log', ru: 'Клик — tests.log', en: 'Click: tests.log' },
 

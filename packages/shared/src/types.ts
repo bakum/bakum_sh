@@ -64,6 +64,10 @@ export interface TestsResult {
   errors: number;
   warnings: number;
   failures: string[];
+  /** Tests Odoo skipped (`skipped X : reason`); not part of `passed`. Absent in results recorded before 0.14.10. */
+  skipped?: number;
+  /** Of them, browser tests (HttpCase / tour) skipped because the image has no Chrome or websocket-client. */
+  browserSkipped?: number;
 }
 
 export interface OdooEdition {

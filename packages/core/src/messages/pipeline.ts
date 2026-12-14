@@ -152,11 +152,17 @@ export default {
     en: 'tests: no common history with the Production branch — the modules being installed are tested',
   },
   'pl.testsSummary': {
-    uk: 'пройдено {passed}, впало {failed}, помилок {errors}{warnings}',
-    ru: 'пройдено {passed}, упало {failed}, ошибок {errors}{warnings}',
-    en: '{passed} passed, {failed} failed, {errors} errors{warnings}',
+    uk: 'пройдено {passed}, впало {failed}, помилок {errors}{warnings}{skipped}',
+    ru: 'пройдено {passed}, упало {failed}, ошибок {errors}{warnings}{skipped}',
+    en: '{passed} passed, {failed} failed, {errors} errors{warnings}{skipped}',
   },
   'pl.testsWarnings': { uk: ', попереджень {n}', ru: ', предупреждений {n}', en: ', {n} warnings' },
+  'pl.testsSkipped': { uk: ', пропущено {n}', ru: ', пропущено {n}', en: ', {n} skipped' },
+  'pl.testsNoBrowser': {
+    uk: '[warn] {n} {n:тест|тести|тестів} у браузері (HttpCase / tour) пропущено: в образі збірки немає Chrome або websocket-client. Щоб вони запускалися, додайте їх в образ (Dockerfile проєкту); причини — рядки «skipped» у tests.log',
+    ru: '[warn] {n} {n:тест|теста|тестов} в браузере (HttpCase / tour) пропущено: в образе сборки нет Chrome или websocket-client. Чтобы они запускались, добавьте их в образ (Dockerfile проекта); причины — строки «skipped» в tests.log',
+    en: '[warn] {n} {n:browser test|browser tests} (HttpCase / tour) skipped: the build image has no Chrome or websocket-client. To run them, add both to the image (the project\'s Dockerfile); the reasons are the «skipped» lines in tests.log',
+  },
   'pl.testsFailBuild': {
     uk: 'Тести не пройшли ({summary}), а tests.failBuild: true — збірка не піднімається.{list}\nПодробиці — у tests.log (вкладка Logs).',
     ru: 'Тесты не прошли ({summary}), а tests.failBuild: true — сборка не поднимается.{list}\nПодробности — в tests.log (вкладка Logs).',

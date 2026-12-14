@@ -94,11 +94,6 @@ export default {
     ru: '[tests] итоговой строки тестов нет: ни один тест не совпал с --test-tags',
     en: '[tests] no test summary line: no test matched --test-tags',
   },
-  'exec.testSummary': {
-    uk: 'пройдено {passed}, впало {failed}, помилок {errors}',
-    ru: 'пройдено {passed}, упало {failed}, ошибок {errors}',
-    en: '{passed} passed, {failed} failed, {errors} errors',
-  },
   'exec.testsFailed': {
     uk: 'Тести не пройшли: {summary}.{failures}\nПодробиці — tests.log (вкладка Logs).',
     ru: 'Тесты не прошли: {summary}.{failures}\nПодробности — tests.log (вкладка Logs).',

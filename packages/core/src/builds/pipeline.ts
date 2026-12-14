@@ -29,6 +29,8 @@ import {
   serverBaseArgs,
   testArgs,
   testsFailed,
+  testsSummary,
+  logTestsSummary,
   type OneOffResult,
 } from './odoo-cli';
 import { copyDatabaseByDump, restoreDumpFile, restoreSqlStream } from '../docker/pg-tools';
@@ -586,15 +588,11 @@ function testsLog(r: Run): { log: (l: string) => void; close: () => void } {
   };
 }
 
-function testsSummary(x: TestsResult): string {
-  return t('pl.testsSummary', { passed: x.passed, failed: x.failed, errors: x.errors, warnings: x.warnings ? t('pl.testsWarnings', { n: x.warnings }) : '' });
-}
-
 /** Stores the result of a test run (with the code it ran on, D76); no summary line means no test matched the tags. */
 function saveTests(r: Run, tr: TestsResult | null, modules: string[]): void {
   if (!tr) r.log(t('exec.noTestLine'));
   const res = tr ?? { passed: 0, failed: 0, errors: 0, warnings: 0, failures: [] };
-  r.log(`[tests] ${testsSummary(res)}`);
+  logTestsSummary(res, (l) => r.log(l));
   const code = r.build.codeState;
   patchBuild(r, { tests: res, testedCode: code ? { code: codeFingerprint(code), modules } : null });
 }

@@ -105,6 +105,23 @@ export function dbSubcommand(cfg: ProjectConfig, sub: string[], vars: TemplateVa
 /** Failed or errored tests in a result. */
 export const testsFailed = (t: TestsResult | null | undefined): boolean => !!t && t.failed + t.errors > 0;
 
+/** «passed 98, failed 0, errors 0, skipped 6» — the `[tests]` line of build and test logs, notifications. */
+export function testsSummary(x: TestsResult): string {
+  return t('pl.testsSummary', {
+    passed: x.passed,
+    failed: x.failed,
+    errors: x.errors,
+    warnings: x.warnings ? t('pl.testsWarnings', { n: x.warnings }) : '',
+    skipped: x.skipped ? t('pl.testsSkipped', { n: x.skipped }) : '',
+  });
+}
+
+/** Writes the `[tests]` summary and, when browser tests were skipped, why (the image lacks Chrome / websocket-client). */
+export function logTestsSummary(x: TestsResult, log: (line: string) => void): void {
+  log(`[tests] ${testsSummary(x)}`);
+  if (x.browserSkipped) log(t('pl.testsNoBrowser', { n: x.browserSkipped }));
+}
+
 /**
  * `--test-enable --test-tags …` for the given modules (spec 8.8): `tests.tags` is a template per module
  * (`/{module}` by default); without `{module}` it is used as is.

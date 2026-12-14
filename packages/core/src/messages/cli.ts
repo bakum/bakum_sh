@@ -46,6 +46,7 @@ export default {
       'Exit code: 0 — the job succeeded, 1 — an error or failed tests, 2 — the app is not running.',
     ].join('\n'),
   },
+  'cli.testsSkipped': { uk: ' (пропущено {n})', ru: ' (пропущено {n})', en: ' ({n} skipped)' },
   'cli.needValue': { uk: 'Після {arg} потрібне значення', ru: 'После {arg} нужно значение', en: '{arg} needs a value' },
   'cli.unknownOption': { uk: 'Невідомий параметр {arg}. Довідка: bm help', ru: 'Неизвестный параметр {arg}. Справка: bm help', en: 'Unknown option {arg}. Help: bm help' },
   'cli.notModule': { uk: '«{name}» — не ім’я модуля (a-z, 0-9, _)', ru: '«{name}» — не имя модуля (a-z, 0-9, _)', en: '«{name}» is not a module name (a-z, 0-9, _)' },

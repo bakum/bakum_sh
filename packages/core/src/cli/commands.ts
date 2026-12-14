@@ -124,7 +124,7 @@ function status(ctx: Ctx, cfg: ProjectConfig, ref: string | undefined, json: boo
         status: live?.status ?? t('cli.noBuild'),
         db: live?.dbName ?? null,
         url: live ? buildUrl(live.host, port) : null,
-        tests: tst ? { passed: tst.passed, failed: tst.failed, errors: tst.errors } : null,
+        tests: tst ? { passed: tst.passed, failed: tst.failed, errors: tst.errors, skipped: tst.skipped ?? 0 } : null,
       };
     });
   if (json) {
@@ -137,7 +137,7 @@ function status(ctx: Ctx, cfg: ProjectConfig, ref: string | undefined, json: boo
     x.branch,
     x.stage + (x.protected ? ' protected' : ''),
     x.build ? `#${x.build} ${x.status}` : x.status,
-    x.tests ? `tests ${x.tests.passed}/${x.tests.failed}/${x.tests.errors}` : '',
+    x.tests ? `tests ${x.tests.passed}/${x.tests.failed}/${x.tests.errors}${x.tests.skipped ? t('cli.testsSkipped', { n: x.tests.skipped }) : ''}` : '',
     x.url ?? '',
     x.db ?? '',
   ]);

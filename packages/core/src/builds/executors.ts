@@ -20,7 +20,7 @@ import { buildContainers, dropBuild } from './drop';
 import { testsLogPath } from './view';
 import { addonsDrift, liveComposeText } from './live-compose';
 import { runBuild } from './pipeline';
-import { runOdooOneOff, assertOdooOk, serverBaseArgs, codeVars, testArgs, testsFailed } from './odoo-cli';
+import { runOdooOneOff, assertOdooOk, serverBaseArgs, codeVars, testArgs, testsFailed, testsSummary, logTestsSummary } from './odoo-cli';
 import { assertSqlIdent } from '../config/templates';
 import { copyDatabaseByDump } from '../docker/pg-tools';
 import { assertOwned } from '../safety';
@@ -258,8 +258,8 @@ async function testsJob(ctx: Ctx, job: JobRow, jc: JobContext): Promise<void> {
     assertOdooOk(res, t('exec.testsOnCopy', { db: testDb }));
     if (!res.summary.tests) tl(t('exec.noTestLine'));
     const tr = res.summary.tests ?? { passed: 0, failed: 0, errors: 0, warnings: 0, failures: [] };
-    const summary = t('exec.testSummary', { passed: tr.passed, failed: tr.failed, errors: tr.errors });
-    tl(`[tests] ${summary}`);
+    const summary = testsSummary(tr);
+    logTestsSummary(tr, tl);
     // D76: with the code it ran on — a commit of that same code carries the result over instead of testing again.
     const testedCode = now ? { code: codeFingerprint(now), modules: mods } : null;
     ctx.db.update(builds).set({ tests: tr, testedCode }).where(eq(builds.id, b.id)).run();
